@@ -15,7 +15,19 @@
 - **写操作物理级人工确认守卫**：
   - 所有写操作强制弹窗（macOS 原生 `osascript` 对话框，默认聚焦「取消」）或终端输入 `yes` / 一次性确认码，模型无法绕过或自动提交。
 
-## 安装与构建
+## 一句话安装（给 Codex / Claude Code / dsh）
+
+直接对 Codex / Claude Code / dsh 说：
+
+> 帮我安装并配置 https://github.com/Uniseem/sjtu-canvas-mcp ，运行它的 `scripts/install.sh` 一键安装脚本，安装完后帮我执行 `sjtu-canvas login` 扫码登录。
+
+或者直接在终端运行一行命令（自动拉取、编译、安装 CLI + Skill，并自动注册到 Codex / Claude Code MCP）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Uniseem/sjtu-canvas-mcp/main/scripts/install.sh | bash
+```
+
+## 手动安装与构建
 
 ```bash
 pnpm install
