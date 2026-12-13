@@ -1,0 +1,41 @@
+{
+  "name": "sjtu-canvas-mcp",
+  "version": "0.1.0",
+  "description": "SJTU Canvas & Classroom (v.sjtu.edu.cn) full-featured MCP Server, CLI, and Agent Skill with jAccount QR login and human-confirmed write actions.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "sjtu-canvas": "./dist/cli/index.js",
+    "sjtu-canvas-mcp": "./dist/mcp/server.js"
+  },
+  "exports": {
+    ".": "./dist/core/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "dev:mcp": "tsx src/mcp/server.ts",
+    "dev:cli": "tsx src/cli/index.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "cheerio": "^1.0.0",
+    "commander": "^13.1.0",
+    "tough-cookie": "^5.1.2",
+    "turndown": "^7.2.0",
+    "ws": "^8.18.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/turndown": "^5.0.5",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
