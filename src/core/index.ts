@@ -7,3 +7,8 @@ export * from './confirm.js';
 export * from './canvas-read.js';
 export * from './canvas-write.js';
 export * from './classroom.js';
+export * from './teaching.js';
+export * from './graduate.js';
+export * from './jwc.js';
+export * from './pan.js';
+export * from './jcourse.js';

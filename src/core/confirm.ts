@@ -17,7 +17,7 @@ export interface WriteActionSummary {
 }
 
 export class ConfirmationDeniedError extends Error {
-  constructor(message = '用户取消了该写操作，未向 Canvas 发送任何修改请求。') {
+  constructor(message = '用户取消了该写操作，未发送任何修改请求。') {
     super(message);
     this.name = 'ConfirmationDeniedError';
   }
@@ -64,7 +64,7 @@ export function formatConfirmationText(summary: WriteActionSummary): string {
 async function confirmViaMacDialog(summary: WriteActionSummary): Promise<boolean> {
   const body = formatConfirmationText(summary);
   const clipped = body.length > 900 ? `${body.slice(0, 900)}…` : body;
-  const script = `display dialog "${escapeAppleScriptString(clipped)}" with title "SJTU Canvas 写操作确认" buttons {"取消", "确认执行"} default button "取消" cancel button "取消" with icon caution`;
+  const script = `display dialog "${escapeAppleScriptString(clipped)}" with title "SJTU 校园工具写操作确认" buttons {"取消", "确认执行"} default button "取消" cancel button "取消" with icon caution`;
   try {
     const { stdout } = await execFileAsync('osascript', ['-e', script], {
       timeout: 180_000,

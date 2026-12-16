@@ -9,11 +9,15 @@ export const VIDEO_ORIGIN = 'https://v.sjtu.edu.cn';
 export const VIDEO_HOME = `${VIDEO_ORIGIN}/jy-application-resourcemanage-ui/`;
 export const VIDEO_API_BASE = `${VIDEO_ORIGIN}/jy-application-resourcemanage/v1`;
 export const VIDEO_ME_URL = `${VIDEO_ORIGIN}/jy-application-resourcemanage/authority/me`;
+export const TEACHING_ORIGIN = 'https://i.sjtu.edu.cn';
+export const GRADUATE_ORIGIN = 'https://yjs.sjtu.edu.cn';
+export const JWC_ORIGIN = 'https://jwc.sjtu.edu.cn';
+export const PAN_ORIGIN = 'https://pan.sjtu.edu.cn';
+export const JCOURSE_ORIGIN = 'https://course.sjtu.plus';
 
 export function dataDir(): string {
-  const dir = process.env.SJTU_CANVAS_HOME
-    ? resolve(process.env.SJTU_CANVAS_HOME)
-    : join(homedir(), '.sjtu-canvas');
+  const custom = process.env.SJTU_HOME ?? process.env.SJTU_CANVAS_HOME;
+  const dir = custom ? resolve(custom) : join(homedir(), '.sjtu-canvas');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   return dir;
 }

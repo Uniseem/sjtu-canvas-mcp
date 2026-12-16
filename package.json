@@ -1,10 +1,12 @@
 {
   "name": "sjtu-canvas-mcp",
-  "version": "0.1.0",
-  "description": "SJTU Canvas & Classroom (v.sjtu.edu.cn) full-featured MCP Server, CLI, and Agent Skill with jAccount QR login and human-confirmed write actions.",
+  "version": "0.2.0",
+  "description": "SJTU Campus All-in-One MCP Server, CLI, and Agent Skill: Canvas, Classroom (v.sjtu.edu.cn), Teaching Site (i.sjtu.edu.cn), Graduate Timetable (yjs.sjtu.edu.cn), JWC Notices, SJTU Pan, and jCourse.",
   "license": "MIT",
   "type": "module",
   "bin": {
+    "sjtu": "./dist/cli/index.js",
+    "sjtu-mcp": "./dist/mcp/server.js",
     "sjtu-canvas": "./dist/cli/index.js",
     "sjtu-canvas-mcp": "./dist/mcp/server.js"
   },

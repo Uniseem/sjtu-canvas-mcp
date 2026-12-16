@@ -7,7 +7,9 @@ export interface StoredCredentials {
   /** 长期 Canvas Personal Access Token（扫码后自动签发或手动提供） */
   accessToken?: string;
   tokenSource?: 'auto-qr' | 'manual';
-  /** 序列化后的 tough-cookie CookieJar（包含 oc.sjtu.edu.cn / jaccount.sjtu.edu.cn / v.sjtu.edu.cn） */
+  /** 选课社区 (course.sjtu.plus) API Key */
+  jcourseApiKey?: string;
+  /** 序列化后的 tough-cookie CookieJar（包含 oc / jaccount / v / i / yjs / pan 等交大站点） */
   cookieJar?: ReturnType<CookieJar['serializeSync']>;
   updatedAt: string;
 }

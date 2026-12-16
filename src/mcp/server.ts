@@ -4,6 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import {
   checkClassroomLogin,
+  checkTeachingLogin,
   clearCredentials,
   commentOnSubmission,
   createCalendarEvent,
@@ -17,6 +18,7 @@ import {
   getAssignmentDetail,
   getClassroomStreams,
   getConfiguredAccessToken,
+  getConfiguredJcourseKey,
   getConversationDetail,
   getCourseGrades,
   getCourseSyllabus,
@@ -24,6 +26,7 @@ import {
   getPageDetail,
   getSelfProfile,
   getTodoAndCalendar,
+  jcourseMe,
   listAssignments,
   listClassroomCourses,
   listClassroomVideos,
@@ -43,10 +46,11 @@ import {
   startJaccountQrLogin,
   submitAssignment,
 } from '../core/index.js';
+import { registerCampusTools } from './campus-tools.js';
 
 const server = new McpServer({
-  name: 'sjtu-canvas',
-  version: '0.1.0',
+  name: 'sjtu-campus',
+  version: '0.2.0',
 });
 
 function okJson(data: unknown) {
@@ -66,14 +70,22 @@ function errText(error: unknown) {
 // 1. auth_status
 server.tool(
   'auth_status',
-  'Check current SJTU Canvas and Classroom (v.sjtu.edu.cn) login status, user profile, and whether a long-lived token is active.',
+  'Check current SJTU Canvas, Classroom (v.sjtu.edu.cn), Teaching Site (i.sjtu.edu.cn), and jCourse login status.',
   {
     checkClassroom: z
       .boolean()
       .optional()
       .describe('Also verify v.sjtu.edu.cn classroom session (may trigger silent LTI login).'),
+    checkTeaching: z
+      .boolean()
+      .optional()
+      .describe('Also verify i.sjtu.edu.cn teaching site session (may trigger silent jAccount SSO).'),
+    checkJcourse: z
+      .boolean()
+      .optional()
+      .describe('Also verify course.sjtu.plus API key.'),
   },
-  async ({ checkClassroom }) => {
+  async ({ checkClassroom, checkTeaching, checkJcourse }) => {
     try {
       const creds = loadCredentials();
       const hasToken = Boolean(getConfiguredAccessToken());
@@ -87,12 +99,28 @@ server.tool(
       }
       const classroomConnected =
         checkClassroom && canvasConnected ? await checkClassroomLogin() : undefined;
+      const teachingConnected = checkTeaching ? await checkTeachingLogin() : undefined;
+      let jcourseUser = undefined;
+      if (checkJcourse) {
+        if (getConfiguredJcourseKey()) {
+          try {
+            jcourseUser = await jcourseMe();
+          } catch {
+            jcourseUser = null;
+          }
+        } else {
+          jcourseUser = null;
+        }
+      }
       return okJson({
         canvasConnected,
         hasLongLivedToken: hasToken,
         tokenSource: creds.tokenSource ?? (process.env.CANVAS_TOKEN ? 'env' : null),
         profile,
         classroomConnected,
+        teachingConnected,
+        jcourseConfigured: Boolean(getConfiguredJcourseKey()),
+        jcourseUser,
       });
     } catch (error) {
       return errText(error);
@@ -602,6 +630,8 @@ server.tool(
     }
   },
 );
+
+registerCampusTools(server);
 
 async function main() {
   const transport = new StdioServerTransport();

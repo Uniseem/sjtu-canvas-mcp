@@ -1,25 +1,28 @@
-# sjtu-canvas-mcp
+# sjtu-campus (`sjtu-canvas-mcp`)
 
-覆盖 **上海交通大学 Canvas (`oc.sjtu.edu.cn`) 全量读写能力** 与 **交大课堂回放/AI 字幕 (`v.sjtu.edu.cn`)** 的统一工具集，一套核心代码同时提供 **MCP Server**、**CLI** 和 **Agent Skill**，适配 DeepSeek Harness (`dsh`)、Claude Code、Cursor、Claude Desktop、pi 等宿主。
+面向 **上海交通大学（SJTU）** 的通用校园 **MCP Server + CLI + Agent Skill** 工具集，一套纯 Node.js 核心代码（零 Electron / 零浏览器依赖）覆盖 7 大校园服务，适配 DeepSeek Harness (`dsh`)、Claude Code、Codex、Cursor、Claude Desktop、pi 等宿主。
 
 ## 核心特性
 
-- **默认 jAccount 扫码登录，一次扫码长期免重扫**：
-  - 纯 HTTP + WebSocket 对接 `jaccount.sjtu.edu.cn`，零浏览器/Playwright 依赖。
-  - 首次扫码后自动调用 Canvas `/profile/tokens` 签发长期 Personal Access Token，配合 Cookie 原子持久化与 jAccount SSO 静默续期，彻底解决频繁重扫痛点。
-  - 交大视频（`v.sjtu.edu.cn`）通过 Canvas LTI 静默自动登录，无需二次扫码。
-- **全量能力覆盖**：
-  - Canvas 只读：课程与学期、文件目录树与 S3 安全下载、作业与提交状态/评语、成绩单、公告与讨论（含完整回复树）、课程模块、Wiki 页面、大纲、待办与日历、站内信、本地缓存检索。
-  - 课堂回放：本学期课程、录像列表、多机位 MP4 签名直链与下载、AI 语音转写字幕（按时间段分页读取 & 批量导出 `.txt`）。
-  - Canvas 写操作：提交作业（文本 / 链接 / 三步文件上传）、作业评语、发/回讨论、发/回站内信、标记已读、创建/删除日历事件。
+- **默认 jAccount 扫码登录，一次扫码打通全校园**：
+  - 纯 HTTP + WebSocket 对接 `jaccount.sjtu.edu.cn`，持久化 `CookieJar`（`0600`）。
+  - Canvas 自动签发长期 Personal Access Token 跨月免重扫；交大视频（`v.sjtu.edu.cn`）、教学信息服务网（`i.sjtu.edu.cn`）、研究生教务（`yjs.sjtu.edu.cn`）、交大云盘（`pan.sjtu.edu.cn`）均复用同一份 jAccount SSO 会话静默登录。
+- **7 大校园服务全覆盖**：
+  - **Canvas (`oc.sjtu.edu.cn`)**：课程、文件树与 S3 下载、作业与评语、成绩、公告/讨论、模块、Wiki、大纲、待办、站内信 + 全量写操作（提交作业、讨论、站内信、日历）。
+  - **课堂回放 (`v.sjtu.edu.cn`)**：课程录像、多机位 MP4 下载、AI 语音转写字幕分段读取与批量导出。
+  - **教学信息服务网 (`i.sjtu.edu.cn`)**：本科生个人课表（按学期/教学周含官方日期）、考试安排、个人成绩与分项成绩、官方 GPA / 学积分与同年级同专业排名、个人修业进度、培养计划与原版培养方案下载、课程替代对照、全校开课/教学班、官方课程大纲（考核方式/章节/教材）与教学进度。
+  - **研究生课表 (`yjs.sjtu.edu.cn`)**：研究生个人课表与周次解析。
+  - **教务处通知 (`jwc.sjtu.edu.cn`)**：公开抓取面向学生通知列表、正文 Markdown 与附件链接（无需登录）。
+  - **交大云盘 (`pan.sjtu.edu.cn`)**：列目录、查元信息、流式下载、建目录、4MB 分块上传 + SHA-256 校验。
+  - **选课社区 (`course.sjtu.plus`)**：API Key 认证，支持搜课程/教师/热门课/评价/评分趋势/个人选课记录，以及发布/编辑/删除评价、投票、关注管理。
 - **写操作物理级人工确认守卫**：
-  - 所有写操作强制弹窗（macOS 原生 `osascript` 对话框，默认聚焦「取消」）或终端输入 `yes` / 一次性确认码，模型无法绕过或自动提交。
+  - Canvas、交大云盘、选课社区的所有写操作均强制触发原生弹窗（macOS `osascript` 默认聚焦「取消」）或终端 `yes` / 一次性确认码，模型无法绕过。
 
 ## 一句话安装（给 Codex / Claude Code / dsh）
 
 直接对 Codex / Claude Code / dsh 说：
 
-> 帮我安装并配置 https://github.com/Uniseem/sjtu-canvas-mcp ，运行它的 `scripts/install.sh` 一键安装脚本，安装完后帮我执行 `sjtu-canvas login` 扫码登录。
+> 帮我安装并配置 https://github.com/Uniseem/sjtu-canvas-mcp ，运行它的 `scripts/install.sh` 一键安装脚本，安装完后帮我执行 `sjtu login` 扫码登录并用 `sjtu status --all` 验证。
 
 或者直接在终端运行一行命令（自动拉取、编译、安装 CLI + Skill，并自动注册到 Codex / Claude Code MCP）：
 

@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import {
   approvePendingAction,
   checkClassroomLogin,
+  checkTeachingLogin,
   clearCredentials,
   commentOnSubmission,
   createCalendarEvent,
@@ -15,6 +16,7 @@ import {
   getAssignmentDetail,
   getClassroomStreams,
   getConfiguredAccessToken,
+  getConfiguredJcourseKey,
   getConversationDetail,
   getCourseGrades,
   getCourseSyllabus,
@@ -22,6 +24,7 @@ import {
   getPageDetail,
   getSelfProfile,
   getTodoAndCalendar,
+  jcourseMe,
   listAssignments,
   listClassroomCourses,
   listClassroomVideos,
@@ -41,6 +44,7 @@ import {
   startJaccountQrLogin,
   submitAssignment,
 } from '../core/index.js';
+import { registerCampusCommands } from './campus-commands.js';
 
 function print(data: unknown): void {
   process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
@@ -56,9 +60,9 @@ function intArg(val: string, name: string): number {
 
 const program = new Command();
 program
-  .name('sjtu-canvas')
-  .description('SJTU Canvas & 交大课堂回放全功能 CLI（默认 jAccount 扫码登录，写操作强制人工确认）')
-  .version('0.1.0');
+  .name('sjtu')
+  .description('SJTU 通用校园工具 CLI：Canvas、课堂回放、教学信息网、研究生课表、教务处通知、交大云盘、选课社区')
+  .version('0.2.0');
 
 // ==================== 认证 ====================
 program
@@ -91,8 +95,11 @@ program
 
 program
   .command('status')
-  .description('查看 Canvas 与交大视频登录状态')
+  .description('查看 Canvas、交大视频、教学信息网与选课社区登录状态')
   .option('--classroom', '同时校验交大视频会话')
+  .option('--teaching', '同时校验教学信息服务网 (i.sjtu.edu.cn) 会话')
+  .option('--jcourse', '同时校验选课社区 (course.sjtu.plus) API Key')
+  .option('--all', '校验全部校园服务状态')
   .action(async (opts) => {
     const creds = loadCredentials();
     let profile = null;
@@ -104,13 +111,30 @@ program
       canvasConnected = false;
     }
     const classroomConnected =
-      opts.classroom && canvasConnected ? await checkClassroomLogin() : undefined;
+      (opts.classroom || opts.all) && canvasConnected ? await checkClassroomLogin() : undefined;
+    const teachingConnected =
+      opts.teaching || opts.all ? await checkTeachingLogin() : undefined;
+    let jcourseUser = undefined;
+    if (opts.jcourse || opts.all) {
+      if (getConfiguredJcourseKey()) {
+        try {
+          jcourseUser = await jcourseMe();
+        } catch {
+          jcourseUser = null;
+        }
+      } else {
+        jcourseUser = null;
+      }
+    }
     print({
       canvasConnected,
       hasLongLivedToken: Boolean(getConfiguredAccessToken()),
       tokenSource: creds.tokenSource ?? (process.env.CANVAS_TOKEN ? 'env' : null),
       profile,
       classroomConnected,
+      teachingConnected,
+      jcourseConfigured: Boolean(getConfiguredJcourseKey()),
+      jcourseUser,
     });
   });
 
@@ -511,6 +535,8 @@ classroom
       }),
     );
   });
+
+registerCampusCommands(program);
 
 program.parseAsync(process.argv).catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
